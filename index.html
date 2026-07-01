@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260701-05-1ec4861"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Stress &amp; Poetry Module</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    .poem-text { font-family: 'Playfair Display', serif; }
+    .word-block { cursor: pointer; transition: all 0.3s ease; }
+    .word-block:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(217,119,6,0.2); }
+    .word-detail { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease; }
+    .word-detail.open { max-height: 200px; padding-top: 12px; }
+    .stanza { margin-bottom: 1.5rem; }
+    .certificate { border: 4px dashed #d97706; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp 0.5s ease forwards; }
+    .section-nav { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+    .section-nav button { padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.3s ease; }
+    .section-nav .back-btn { background: #e5e7eb; color: #1f2937; }
+    .section-nav .back-btn:hover { background: #d1d5db; }
+    .section-nav .next-btn { background: #d97706; color: white; }
+    .section-nav .next-btn:hover { background: #b45309; }
+    .section-nav button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .quiz-option { transition: all 0.2s ease; cursor: pointer; }
+    .quiz-option:hover { background: #fef3c7; }
+    .quiz-option.selected { background: #fde68a; border-color: #d97706; }
+    .quiz-option.correct { background: #bbf7d0; border-color: #16a34a; }
+    .quiz-option.wrong { background: #fecaca; border-color: #dc2626; }
+  </style>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" type="text/javascript" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script src="/_sdk/0b3af1c300e720aa.resizing_sdk.js" type="text/javascript" integrity="sha512-nX1P6oXZmEY5wCI2lUVg3BwKu1cr0yi+ZpXgZ0Yn90vkSwvpmyzBMvOyD6VLJUtBwFI2dSrw1b6OvORxSggw3w=="></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen w-full">
+  <header class="relative overflow-hidden"><img data-template-id="hero-image" class="canva-image w-full h-64 md:h-80 object-cover" loading="lazy">
+   <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70 flex items-center justify-center">
+    <div class="text-center px-4">
+     <h1 data-template-id="module-title" class="canva-text text-white font-black drop-shadow-lg"></h1>
+     <p data-template-id="module-subtitle" class="canva-text text-white/90 mt-2"></p>
+    </div>
+   </div>
+  </header>
+  <div id="instructor-banner" class="hidden bg-green-50 border-b-2 border-green-400 p-3 text-center">
+   <p class="text-green-800 font-bold text-sm">🔓 Instructor Mode Active — All parts unlocked</p>
+  </div>
+  <div class="max-w-4xl mx-auto px-4 py-3 text-center"><button id="instructor-access-btn" type="button" class="text-xs text-gray-400 hover:text-gray-600 underline transition">Instructor Access</button>
+  </div>
+  <div id="instructor-password-form" class="max-w-4xl mx-auto px-4 hidden">
+   <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-4 mb-4">
+    <h3 class="font-bold text-yellow-900 mb-3 text-sm"><i data-lucide="lock" style="width:16px;height:16px;display:inline;margin-right:4px;color:#b45309;"></i> Enter Instructor Password</h3>
+    <div class="flex gap-2"><input id="instructor-pw-input" type="password" placeholder="Enter password..." class="flex-1 border-2 border-yellow-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500"> <button id="instructor-pw-submit" type="button" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold px-4 py-2 rounded-lg text-sm transition">Unlock</button> <button id="instructor-pw-cancel" type="button" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold px-3 py-2 rounded-lg text-sm transition">Cancel</button>
+    </div>
+    <div id="instructor-pw-error" class="mt-2 text-red-600 text-sm hidden"></div>
+   </div>
+  </div>
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-12"><!-- PART 1 -->
+   <section id="part1-section">
+    <div class="flex items-center gap-3 mb-4"><i data-lucide="headphones" style="width:32px;height:32px;color:#d97706;"></i>
+     <h2 data-template-id="part1-title" class="canva-text font-bold text-amber-800 mb-0"></h2>
+    </div>
+    <p data-template-id="part1-directions" class="canva-text text-gray-700 mb-6 italic text-sm"></p>
+    <div id="word-blocks" class="space-y-3"></div>
+    <div class="section-nav"><button class="next-btn" onclick="showSection('part1b-section')">Next: Vocabulary Quiz <i data-lucide="arrow-right" style="width:18px;height:18px;display:inline;margin-left:0.5rem;"></i></button>
+    </div>
+   </section><!-- PART 1B -->
+   <section id="part1b-section" class="hidden">
+    <div class="flex items-center gap-3 mb-4"><i data-lucide="book-open" style="width:32px;height:32px;color:#d97706;"></i>
+     <h2 data-template-id="part1b-title" class="canva-text font-bold text-amber-800 mb-0"></h2>
+    </div>
+    <p data-template-id="part1b-directions" class="canva-text text-gray-700 mb-6 italic text-sm"></p>
+    <div id="quiz-container" class="space-y-5"></div>
+    <div class="mt-6 text-center"><button id="quiz-submit-btn" data-template-id="quiz-submit-button" class="canva-button px-8 py-3 rounded-lg font-bold text-lg transition hover:opacity-90" onclick="submitQuiz()"></button>
+    </div>
+    <div id="quiz-result" class="mt-4 text-center hidden"></div>
+    <div class="section-nav"><button class="back-btn" onclick="showSection('part1-section')"><i data-lucide="arrow-left" style="width:18px;height:18px;display:inline;margin-right:0.5rem;"></i>Back</button> <button id="quiz-next-btn" class="next-btn" onclick="showSection('part2-section')" disabled>Next <i data-lucide="arrow-right" style="width:18px;height:18px;display:inline;margin-left:0.5rem;"></i></button>
+    </div>
+   </section><!-- PART 2 -->
+   <section id="part2-section" class="hidden">
+    <div class="flex items-center gap-3 mb-4"><i data-lucide="scroll-text" style="width:32px;height:32px;color:#d97706;"></i>
+     <h2 data-template-id="part2-title" class="canva-text font-bold text-amber-800 mb-0"></h2>
+    </div>
+    <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-6 md:p-8">
+     <h3 data-template-id="poem-title" class="canva-text poem-text text-center text-2xl font-bold text-amber-900 mb-1"></h3>
+     <p data-template-id="poem-author" class="canva-text text-center text-amber-700 italic mb-6"></p>
+     <div id="poem-body" class="poem-text text-gray-800 leading-relaxed text-lg space-y-6">
+      <div class="stanza">
+       I am an African child<br>
+       Born with a skin the colour of chocolate<br>
+       Bright, brilliant and articulate<br>
+       Strong and bold; I'm gifted<br>
+       Talented enough to be the best<br>
+       I am an African child
+      </div>
+      <div class="stanza">
+       Often the target of pity<br>
+       My future is not confined to charity<br>
+       Give me the gift of a lifetime;<br>
+       Give me a dream, a door of opportunity;<br>
+       I will thrive<br>
+       I am an African child
+      </div>
+      <div class="stanza">
+       Do not hide my fault<br>
+       show me my wrong<br>
+       I am like any other;<br>
+       Teach me to dream<br>
+       And I will become<br>
+       I am an African child
+      </div>
+      <div class="stanza">
+       I am the son, daughter of the soil<br>
+       Rich in texture and content<br>
+       Full of potential for a better tomorrow<br>
+       Teach me discipline, teach me character, teach me hard work<br>
+       Teach me to think like the star within me<br>
+       I am an African child
+      </div>
+      <div class="stanza">
+       I can be extra-ordinary<br>
+       call me William Kamkwamba the Inventor;<br>
+       Give me a library with books<br>
+       Give me a scrap yard and discarded electronics<br>
+       Give me a broken bicycle;<br>
+       Plus the freedom to be me<br>
+       And I will build you a wind mill<br>
+       I am an African child
+      </div>
+      <div class="stanza">
+       We are the new generation<br>
+       Not afraid to be us<br>
+       Uniquely gifted, black and talented<br>
+       Shining like the stars we are<br>
+       We are the children of Africa<br>
+       Making the best of us<br>
+       Yes! I am an African child
+      </div>
+     </div>
+    </div>
+    <div class="mt-6 flex justify-center"><img data-template-id="windmill-image" class="canva-image w-full max-w-md h-48 object-cover rounded-xl shadow-lg" loading="lazy">
+    </div>
+    <div class="section-nav"><button class="back-btn" onclick="showSection('part1b-section')"><i data-lucide="arrow-left" style="width:18px;height:18px;display:inline;margin-right:0.5rem;"></i>Back</button> <button class="next-btn" onclick="showSection('part3-section')">Next <i data-lucide="arrow-right" style="width:18px;height:18px;display:inline;margin-left:0.5rem;"></i></button>
+    </div>
+   </section><!-- PART 3 -->
+   <section id="part3-section" class="hidden">
+    <div class="flex items-center gap-3 mb-4"><i data-lucide="pen-tool" style="width:32px;height:32px;color:#d97706;"></i>
+     <h2 data-template-id="part3-title" class="canva-text font-bold text-amber-800 mb-0"></h2>
+    </div>
+    <p data-template-id="part3-directions" class="canva-text text-gray-700 mb-4 italic text-sm"></p>
+    <ol class="space-y-4 list-decimal list-inside text-gray-800">
+     <li data-template-id="q1" class="canva-text bg-white p-4 rounded-lg shadow-sm border-l-3 border-amber-400"></li>
+     <li data-template-id="q2" class="canva-text bg-white p-4 rounded-lg shadow-sm border-l-3 border-amber-400"></li>
+     <li data-template-id="q3" class="canva-text bg-white p-4 rounded-lg shadow-sm border-l-3 border-amber-400"></li>
+     <li data-template-id="q4" class="canva-text bg-white p-4 rounded-lg shadow-sm border-l-3 border-amber-400"></li>
+     <li data-template-id="q5" class="canva-text bg-white p-4 rounded-lg shadow-sm border-l-3 border-amber-400"></li>
+    </ol>
+    <div class="section-nav"><button class="back-btn" onclick="showSection('part2-section')"><i data-lucide="arrow-left" style="width:18px;height:18px;display:inline;margin-right:0.5rem;"></i>Back</button> <button class="next-btn" onclick="showSection('part5-section')">Next <i data-lucide="arrow-right" style="width:18px;height:18px;display:inline;margin-left:0.5rem;"></i></button>
+    </div>
+   </section><!-- PART 5 (Final) -->
+   <section id="part5-section" class="hidden">
+    <div class="flex items-center gap-3 mb-4"><i data-lucide="book-marked" style="width:32px;height:32px;color:#d97706;"></i>
+     <h2 data-template-id="part5-title" class="canva-text font-bold text-amber-800 mb-0"></h2>
+    </div>
+    <p data-template-id="part5-directions" class="canva-text text-gray-700 italic text-sm mb-4"></p>
+    <ol class="space-y-3 list-decimal list-inside text-gray-800">
+     <li data-template-id="prep1" class="canva-text bg-amber-50 p-3 rounded-lg"></li>
+     <li data-template-id="prep2" class="canva-text bg-amber-50 p-3 rounded-lg"></li>
+     <li data-template-id="prep3" class="canva-text bg-amber-50 p-3 rounded-lg"></li>
+    </ol>
+    <div class="mt-8 bg-amber-100 border-2 border-amber-500 rounded-2xl p-6 md:p-8 text-center">
+     <p data-template-id="final-instruction" class="canva-text font-bold text-amber-900 text-lg"></p>
+    </div><!-- Certificate claim section -->
+    <div class="mt-8 bg-white rounded-2xl shadow-lg p-6 border border-amber-200">
+     <h3 data-template-id="cert-claim-title" class="canva-text font-bold text-amber-800 mb-3 text-center"></h3>
+     <p data-template-id="cert-claim-desc" class="canva-text text-gray-600 text-sm text-center mb-4"></p><label for="cert-name-input" class="sr-only">Your full name</label> <input id="cert-name-input" type="text" data-template-id="cert-name-input" class="canva-input w-full border-2 border-amber-300 rounded-lg px-4 py-3 mb-4 focus:outline-none focus:border-amber-500 text-lg"> <button id="claim-cert-btn" data-template-id="claim-cert-button" class="canva-button w-full py-3 rounded-lg font-bold text-lg transition hover:opacity-90" onclick="claimCertificate()"></button>
+     <div id="cert-error" class="mt-2 text-red-600 text-sm text-center hidden"></div>
+    </div><!-- Certificate display -->
+    <div id="certificate-section" class="mt-8 certificate rounded-2xl p-6 md:p-8 text-center hidden"><img data-template-id="certificate-image" class="canva-image w-20 h-20 mx-auto mb-3 object-contain" loading="lazy">
+     <h3 data-template-id="cert-title" class="canva-text font-bold text-amber-900 text-xl mb-2"></h3>
+     <p data-template-id="cert-body" class="canva-text text-amber-800"></p>
+     <p id="cert-student-name" class="text-amber-900 font-bold text-lg mt-4 mb-4"></p>
+    </div><!-- Certificate Modal -->
+    <div id="cert-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4" style="display:none;">
+     <div class="bg-white rounded-2xl p-8 max-w-md w-full certificate text-center"><img data-template-id="cert-modal-image" class="canva-image w-24 h-24 mx-auto mb-4 object-contain" loading="lazy">
+      <h2 data-template-id="cert-modal-title" class="canva-text font-bold text-amber-900 text-2xl mb-3"></h2>
+      <p data-template-id="cert-modal-body" class="canva-text text-amber-800 mb-4"></p>
+      <p id="cert-modal-name" class="text-amber-900 font-bold text-xl mb-6"></p><button id="close-cert-modal" type="button" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg font-semibold transition">Close</button>
+     </div>
+    </div>
+    <div class="section-nav"><button class="back-btn" onclick="showSection('part3-section')"><i data-lucide="arrow-left" style="width:18px;height:18px;display:inline;margin-right:0.5rem;"></i>Back</button> <button id="view-cert-final-btn" class="next-btn" onclick="openCertificateModal()" disabled><i data-lucide="award" style="width:18px;height:18px;display:inline;margin-right:0.5rem;"></i>View Certificate</button>
+    </div>
+   </section>
+  </main>
+  <script src="/_sdk/a57e1ce6823cfcdc.editing_sdk.js" integrity="sha512-kNK9Lfxs3JxWT717gHDYE+wlveaAj/VZXdy7sZdJAoa7Ps3DhgunLxr4od2Pr1ZqeSpJV2bST0X2ZhdP0AnInQ=="></script>
+  <script>
+const words = [
+  { word: "AF-ri-can", cleanWord: "African", meaning: "Relating to the continent of Africa or its people.", sentence: 'She is proud of her <b>African</b> heritage and loves telling stories from her hometown.' },
+  { word: "CHOC-o-late", cleanWord: "Chocolate", meaning: "A sweet food made from roasted cacao seeds.", sentence: 'The child smiled, her skin the beautiful color of rich <b>chocolate</b>.' },
+  { word: "ar-TIC-u-late", cleanWord: "Articulate", meaning: "Able to express thoughts and ideas clearly and effectively.", sentence: 'Even though he was young, the boy was very <b>articulate</b> during his speech.' },
+  { word: "CHAR-i-ty", cleanWord: "Charity", meaning: "Help, money, or gifts given to people who are in need.", sentence: 'The student wanted an equal opportunity to work, not just to rely on <b>charity</b>.' },
+  { word: "CON-tent", cleanWord: "Content", meaning: "The substance, ideas, or inner value inside something.", sentence: 'Her mind is full of rich <b>content</b> and brilliant ideas for the future.' },
+  { word: "DIS-ci-pline", cleanWord: "Discipline", meaning: "The practice of training people to obey rules or behave well.", sentence: 'It takes hard work and steady <b>discipline</b> to achieve your dreams.' },
+  { word: "ex-TRAOR-di-nar-y", cleanWord: "Extraordinary", meaning: "Very unusual, special, or remarkable.", sentence: 'With the right books, any ordinary child can do <b>extra-ordinary</b> things.' },
+  { word: "dis-CARD-ed", cleanWord: "Discarded", meaning: "Thrown away or rejected because it is no longer useful.", sentence: 'He looked through the trash to find <b>discarded</b> pieces of metal for his project.' },
+  { word: "u-NIQUE-ly", cleanWord: "Uniquely", meaning: "In a way that is special, distinct, and different from anyone else.", sentence: 'Every single learner is <b>uniquely</b> gifted with special talents.' },
+  { word: "WIND-mill", cleanWord: "Windmill", meaning: "A machine with sails or blades that turns wind into energy or power.", sentence: 'The young inventor built a grand <b>windmill</b> to bring electricity to his village.' },
+  { word: "gen-er-A-tion", cleanWord: "Generation", meaning: "A group of people born and living at around the same time.", sentence: 'We are the new <b>generation</b> that will bring positive change to the world.' },
+  { word: "e-lec-TRON-ics", cleanWord: "Electronics", meaning: "Devices or components that operate using electrical currents.", sentence: 'She loves taking apart old <b>electronics</b> to see how computers work.' },
+  { word: "FREE-dom", cleanWord: "Freedom", meaning: "The power or right to act, speak, or think as you want.", sentence: 'Given the <b>freedom</b> to be themselves, the children began to create wonderful art.' },
+];
+
+const quizSentences = [
+  { sentence: "She is proud of her _____ heritage and loves telling stories from her hometown.", answer: "African" },
+  { sentence: "The child smiled, her skin the beautiful color of rich _____.", answer: "Chocolate" },
+  { sentence: "Even though he was young, the boy was very _____ during his speech.", answer: "Articulate" },
+  { sentence: "The student wanted an equal opportunity to work, not just to rely on _____.", answer: "Charity" },
+  { sentence: "Her mind is full of rich _____ and brilliant ideas for the future.", answer: "Content" },
+  { sentence: "It takes hard work and steady _____ to achieve your dreams.", answer: "Discipline" },
+  { sentence: "With the right books, any ordinary child can do _____ things.", answer: "Extraordinary" },
+  { sentence: "He looked through the trash to find _____ pieces of metal for his project.", answer: "Discarded" },
+  { sentence: "Every single learner is _____ gifted with special talents.", answer: "Uniquely" },
+  { sentence: "The young inventor built a grand _____ to bring electricity to his village.", answer: "Windmill" },
+  { sentence: "We are the new _____ that will bring positive change to the world.", answer: "Generation" },
+  { sentence: "She loves taking apart old _____ to see how computers work.", answer: "Electronics" },
+  { sentence: "Given the _____ to be themselves, the children began to create wonderful art.", answer: "Freedom" },
+];
+
+const colors = ['#fef3c7','#fde68a','#fed7aa','#fbcfe8','#e9d5ff','#bfdbfe','#bbf7d0','#fef3c7','#fde68a','#fed7aa','#fbcfe8','#e9d5ff','#bfdbfe'];
+
+let currentQuiz = [];
+let quizPassed = false;
+let instructorMode = false;
+let certName = '';
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function enableInstructorMode() {
+  instructorMode = true;
+  document.getElementById('instructor-banner').classList.remove('hidden');
+  document.getElementById('instructor-password-form').classList.add('hidden');
+  document.getElementById('quiz-next-btn').disabled = false;
+  quizPassed = true;
+}
+
+function buildQuiz() {
+  quizPassed = false;
+  if (!instructorMode) document.getElementById('quiz-next-btn').disabled = true;
+  document.getElementById('quiz-result').classList.add('hidden');
+  const submitBtn = document.getElementById('quiz-submit-btn');
+  submitBtn.disabled = false; submitBtn.style.pointerEvents = 'auto';
+  currentQuiz = shuffle(quizSentences).slice(0, 10);
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  const allWords = words.map(w => w.cleanWord);
+  currentQuiz.forEach((q, idx) => {
+    const wordObj = words.find(w => w.cleanWord.toLowerCase() === q.answer.toLowerCase());
+    const hint = wordObj ? wordObj.meaning : '';
+    const wrongOptions = shuffle(allWords.filter(w => w.toLowerCase() !== q.answer.toLowerCase())).slice(0, 3);
+    const options = shuffle([q.answer, ...wrongOptions]);
+    const div = document.createElement('div');
+    div.className = 'bg-white rounded-xl p-4 shadow-sm border border-amber-200';
+    div.innerHTML = `<div class="mb-2"><p class="font-medium text-gray-800"><span class="text-amber-700 font-bold">${idx+1}.</span> ${q.sentence}</p></div><div class="text-xs text-blue-600 mb-3 italic"><strong>Hint:</strong> ${hint}</div><div class="grid grid-cols-2 gap-2" data-question="${idx}">${options.map(opt => `<button type="button" class="quiz-option border-2 border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-700" data-value="${opt}">${opt}</button>`).join('')}</div>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('[data-question]');
+      group.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+}
+
+function submitQuiz() {
+  const container = document.getElementById('quiz-container');
+  let score = 0;
+  currentQuiz.forEach((q, idx) => {
+    const group = container.querySelector(`[data-question="${idx}"]`);
+    const selected = group.querySelector('.quiz-option.selected');
+    const correctBtn = [...group.querySelectorAll('.quiz-option')].find(b => b.dataset.value === q.answer);
+    correctBtn.classList.add('correct');
+    if (selected) { if (selected.dataset.value === q.answer) score++; else selected.classList.add('wrong'); }
+    group.querySelectorAll('.quiz-option').forEach(b => { b.style.pointerEvents = 'none'; });
+  });
+  const resultDiv = document.getElementById('quiz-result');
+  resultDiv.classList.remove('hidden');
+  const submitBtn = document.getElementById('quiz-submit-btn');
+  submitBtn.disabled = true; submitBtn.style.pointerEvents = 'none';
+  if (score >= 8) {
+    quizPassed = true;
+    resultDiv.innerHTML = `<div class="bg-green-50 border border-green-300 rounded-xl p-4 fade-up"><p class="text-green-800 font-bold text-lg">🎉 Congratulations! You scored ${score}/10!</p><p class="text-green-700 mt-1">Excellent work! You may proceed.</p></div>`;
+    const answerKeyDiv = document.createElement('div');
+    answerKeyDiv.className = 'mt-6 bg-amber-50 border border-amber-300 rounded-xl p-5';
+    answerKeyDiv.innerHTML = `<h4 class="font-bold text-amber-900 mb-3"><i data-lucide="check-circle-2" style="width:20px;height:20px;display:inline;color:#d97706;margin-right:4px;"></i> Answer Key</h4><div class="space-y-2">${currentQuiz.map((q, idx) => `<div class="text-sm bg-white p-2 rounded border-l-3 border-amber-400"><p class="font-medium text-gray-800">${idx+1}. ${q.sentence}</p><p class="text-green-700 font-semibold mt-1">✓ ${q.answer}</p></div>`).join('')}</div>`;
+    resultDiv.appendChild(answerKeyDiv);
+    document.getElementById('quiz-next-btn').disabled = false;
+    lucide.createIcons();
+  } else {
+    resultDiv.innerHTML = `<div class="bg-red-50 border border-red-300 rounded-xl p-4 fade-up"><p class="text-red-800 font-bold text-lg">You scored ${score}/10.</p><p class="text-red-700 mt-1">You need at least 8 correct. Review Part 1 and try again!</p><button onclick="buildQuiz()" class="mt-3 bg-amber-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-amber-700 transition">🔄 Try Again</button></div>`;
+  }
+}
+
+function buildWordBlocks() {
+  const container = document.getElementById('word-blocks');
+  words.forEach((w, i) => {
+    const div = document.createElement('div');
+    div.className = 'word-block rounded-xl p-4 border border-amber-200 shadow-sm';
+    div.style.background = colors[i % colors.length];
+    div.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-lg text-amber-900">${i+1}. ${w.word}</span><div class="flex items-center gap-2"><button class="speak-btn bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-md text-sm font-medium transition" type="button" title="Hear pronunciation"><i data-lucide="volume-2" style="width:16px;height:16px;display:inline;"></i> Hear</button><i data-lucide="chevron-down" style="width:20px;height:20px;color:#92400e;transition:transform 0.3s;"></i></div></div><div class="word-detail text-sm text-gray-700"><p><strong>Meaning:</strong> ${w.meaning}</p><p class="mt-1"><strong>Sentence:</strong> ${w.sentence}</p></div>`;
+    div.addEventListener('click', () => {
+      const detail = div.querySelector('.word-detail');
+      const icon = div.querySelector('[data-lucide="chevron-down"]');
+      detail.classList.toggle('open');
+      if (icon) icon.style.transform = detail.classList.contains('open') ? 'rotate(180deg)' : '';
+    });
+    div.querySelector('.speak-btn').addEventListener('click', (e) => { e.stopPropagation(); speakWord(w.cleanWord); });
+    container.appendChild(div);
+  });
+}
+
+function speakWord(word) {
+  if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.rate = 0.8; window.speechSynthesis.speak(u); }
+}
+
+function showSection(sectionId) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  const section = document.getElementById(sectionId);
+  if (section) { section.classList.remove('hidden'); section.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+function claimCertificate() {
+  const nameInput = document.getElementById('cert-name-input');
+  const name = nameInput.value.trim();
+  const errorEl = document.getElementById('cert-error');
+  if (!name) { errorEl.textContent = 'Please enter your name to claim your certificate.'; errorEl.classList.remove('hidden'); return; }
+  errorEl.classList.add('hidden');
+  certName = name;
+  document.getElementById('certificate-section').classList.remove('hidden');
+  document.getElementById('cert-student-name').textContent = `Certificate awarded to: ${name}`;
+  document.getElementById('view-cert-final-btn').disabled = false;
+  document.getElementById('certificate-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function openCertificateModal() {
+  if (!certName && !instructorMode) return;
+  const name = certName || 'Instructor';
+  const modal = document.getElementById('cert-modal');
+  document.getElementById('cert-modal-name').textContent = `Certificate awarded to: ${name}`;
+  modal.style.display = 'flex';
+  modal.classList.remove('hidden');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildWordBlocks();
+  buildQuiz();
+
+  // Instructor access
+  const instrBtn = document.getElementById('instructor-access-btn');
+  const instrForm = document.getElementById('instructor-password-form');
+  const instrInput = document.getElementById('instructor-pw-input');
+  const instrSubmit = document.getElementById('instructor-pw-submit');
+  const instrCancel = document.getElementById('instructor-pw-cancel');
+  const instrError = document.getElementById('instructor-pw-error');
+
+  instrBtn.addEventListener('click', () => { if (!instructorMode) { instrForm.classList.remove('hidden'); instrInput.focus(); } });
+  instrSubmit.addEventListener('click', () => {
+    if (instrInput.value === 'jazmines') { enableInstructorMode(); instrError.classList.add('hidden'); instrInput.value = ''; }
+    else { instrError.textContent = 'Incorrect password.'; instrError.classList.remove('hidden'); instrInput.value = ''; instrInput.focus(); }
+  });
+  instrCancel.addEventListener('click', () => { instrForm.classList.add('hidden'); instrInput.value = ''; instrError.classList.add('hidden'); });
+  instrInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') instrSubmit.click(); });
+
+  // Certificate modal close
+  document.getElementById('close-cert-modal').addEventListener('click', () => { document.getElementById('cert-modal').style.display = 'none'; document.getElementById('cert-modal').classList.add('hidden'); });
+  document.getElementById('cert-modal').addEventListener('click', (e) => { if (e.target.id === 'cert-modal') { e.target.style.display = 'none'; e.target.classList.add('hidden'); } });
+
+  lucide.createIcons();
+});
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a146fd5c90447e08',t:'MTc4MjkyNTQ2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
